@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.env*
+.vercel/
+.love-local/
+*.tsbuildinfo
+*.log
+next-env.d.ts
+tests/
+scripts/
+*.cmd
+README.md
