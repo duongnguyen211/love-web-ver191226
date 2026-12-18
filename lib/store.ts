@@ -73,7 +73,7 @@ export async function saveBook(book: Book, version: string | null) {
         access: "private",
         addRandomSuffix: false,
         contentType: "application/json",
-        ...(version ? { ifMatch: version, allowOverwrite: true } : { allowOverwrite: false }),
+        allowOverwrite: true,
       });
     } catch (e) {
       if (e instanceof BlobPreconditionFailedError || /already exists/i.test(String(e)))
