@@ -11,13 +11,15 @@ export const metadata: Metadata = {
     siteName: "Our Love Story",
     title: "Our Love Story",
     description: "Chuyện của riêng hai đứa",
-    images: [{ url: "/sunset.webp", width: 2061, height: 763, alt: "Hoàng hôn bên hồ" }],
+    images: [
+      { url: "/cover-1908.webp", width: 1748, height: 2048, alt: "Hai đứa bên hồ lúc hoàng hôn" },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Our Love Story",
     description: "Chuyện của riêng hai đứa",
-    images: ["/sunset.webp"],
+    images: ["/cover-1908.webp"],
   },
   title: "Our Love Story · Chuyện chúng mình",
   description: "Đếm ngày yêu, cất ảnh, viết thư và lưu lại những nơi mình đã đi cùng nhau.",

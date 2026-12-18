@@ -1,17 +1,16 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import {
   CalendarHeart,
   Home,
   Images,
   Mail,
   MapPinned,
-  Music2,
-  Pause,
   Pencil,
   Settings,
   Waypoints,
 } from "lucide-react";
+import { MusicButton } from "./Music";
 import { formatDate, kinds, timeSince, type Kind, type Book } from "@/lib/story";
 export const tabs = [
   { id: "home", name: "Trang chủ", short: "Trang chủ", Icon: Home },
@@ -43,70 +42,6 @@ function Hearts() {
   );
 }
 
-// Original music-box loop. Tone and envelope are synthesized locally on user action.
-function Music() {
-  const [playing, toggle] = useState(false);
-  const audio = useRef<AudioContext | null>(null);
-  useEffect(() => {
-    if (!playing) return;
-    const ctx = audio.current!;
-    const notes = [
-      76, 79, 83, 86, 84, 83, 79, 76, 74, 78, 81, 83, 81, 79, 78, 0, 72, 76, 79, 84, 83, 79, 76, 74,
-      71, 74, 79, 81, 79, 0, 74, 0, 76, 79, 83, 86, 88, 86, 84, 83, 81, 78, 74, 78, 81, 83, 86, 0,
-      84, 79, 76, 72, 74, 76, 79, 81, 79, 74, 71, 74, 67, 0, 0, 0,
-    ];
-    const bass = [48, 55, 50, 57, 45, 52, 43, 50, 48, 55, 50, 57, 48, 55, 43, 55];
-    let cursor = ctx.currentTime + 0.05,
-      idx = 0;
-    function tone(midi: number, at: number, volume: number) {
-      if (!midi) return;
-      const o = ctx.createOscillator(),
-        g = ctx.createGain();
-      o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
-      g.gain.setValueAtTime(0, at);
-      g.gain.linearRampToValueAtTime(volume, at + 0.022);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + 2.35);
-      o.connect(g);
-      g.connect(ctx.destination);
-      o.start(at);
-      o.stop(at + 2.4);
-    }
-    const play = () => {
-      if (cursor < ctx.currentTime) cursor = ctx.currentTime + 0.03;
-      while (cursor < ctx.currentTime + 1.2) {
-        if (idx % 4 === 0) tone(bass[idx / 4], cursor, 0.055);
-        tone(notes[idx], cursor, idx % 2 ? 0.055 : 0.075);
-        if (notes[idx]) tone(notes[idx] + 12, cursor, 0.008);
-        idx = (idx + 1) % notes.length;
-        cursor += 0.43;
-      }
-    };
-    play();
-    const interval = setInterval(play, 400);
-    return () => {
-      clearInterval(interval);
-      void ctx.close();
-    };
-  }, [playing]);
-  const label = playing ? "Tắt nhạc" : "Bật nhạc";
-  return (
-    <button
-      className={"round music" + (playing ? " on" : "")}
-      aria-label={label}
-      title={label}
-      aria-pressed={playing}
-      onClick={() => {
-        if (!playing) {
-          audio.current = new AudioContext();
-          void audio.current.resume();
-        }
-        toggle(!playing);
-      }}
-    >
-      {playing ? <Pause size={19} fill="currentColor" /> : <Music2 size={21} />}
-    </button>
-  );
-}
 export function Header({ tab, settings }: { tab: Tab; settings: () => void }) {
   return (
     <header className="top">
@@ -125,7 +60,7 @@ export function Header({ tab, settings }: { tab: Tab; settings: () => void }) {
           ))}
         </nav>
         <div className="tools">
-          <Music />
+          <MusicButton />
           <button className="round" title="Cài đặt" aria-label="Cài đặt" onClick={settings}>
             <Settings size={21} />
           </button>
@@ -193,7 +128,7 @@ export default function Cover({ book, settings }: { book: Book; settings: () => 
   return (
     <main className="home">
       <section className="hero">
-        <div className="painting" />
+        <div className="painting" role="img" aria-label="Hai đứa bên hồ lúc hoàng hôn" />
         <div className="light" />
         <div className="petals" aria-hidden>
           {Array.from({ length: 7 }, (_, i) => (

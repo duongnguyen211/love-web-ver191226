@@ -8,8 +8,9 @@ import {
   slug,
   formatDate,
 } from "@/lib/story";
+import { trackUrl, type Track } from "@/lib/music";
 const error = "Chưa đọc được sổ kỷ niệm. Kiểm tra kết nối hoặc đăng nhập lại.";
-async function read<T>(response: Response): Promise<T> {
+export async function read<T>(response: Response): Promise<T> {
   if (response.status === 401) {
     window.location.replace("/");
     throw new Error("Phiên mở sổ đã kết thúc.");
@@ -96,6 +97,19 @@ export async function backup(book: Book, notify: (msg: string) => void) {
       part.push(value, false);
     }
     part.push(new Uint8Array(), true);
+  }
+  const { track } = await read<{ track: Track | null }>(
+    await fetch("/api/music", { cache: "no-store" }),
+  );
+  if (track) {
+    notify("Đang tải nhạc…");
+    const r = await fetch(trackUrl(track));
+    if (!r.ok || !r.headers.get("content-type")?.startsWith("audio/"))
+      throw new Error("Chưa tải được bài nhạc để sao lưu.");
+    const part = new ZipPassThrough("music/song." + track.ext);
+    zip.add(part);
+    part.push(new Uint8Array(await r.arrayBuffer()), true);
+    text("music/ten-bai-hat.txt", track.name);
   }
   zip.end();
   const url = URL.createObjectURL(new Blob(pieces, { type: "application/zip" }));

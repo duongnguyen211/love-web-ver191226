@@ -29,6 +29,7 @@ import {
   type Shot,
 } from "@/lib/story";
 import type { Actions } from "./BookApp";
+import { MusicSettings } from "./Music";
 import { backup, save, importLinks, type Result } from "./storage";
 
 type Finish = { close: () => void; done: (result: Result) => void };
@@ -150,15 +151,16 @@ export function SettingsPanel({
           </label>
           <p className="help">Bộ đếm tính từ 0 giờ của ngày đã chọn, theo giờ Việt Nam.</p>
           <div className="formActions">
-            <Submit busy={busy.startsWith("Đang lưu") ? busy : ""} text="Lưu ngày" />
+            <Submit busy={busy === "Đang lưu…" ? busy : ""} text="Lưu ngày" />
           </div>
         </fieldset>
       </form>
+      <MusicSettings ready={ready} run={run} busy={busy} />
       <section className="backup">
         <h3>Bản sao kỷ niệm</h3>
         <p className="help">
-          Tải thư, dấu mốc, chuyến đi và ảnh gốc theo từng thư mục. Bạn có thể cất tệp ZIP này trên
-          Google Drive.
+          Tải nhạc nền, thư, dấu mốc, chuyến đi và ảnh gốc theo từng thư mục. Bạn có thể cất tệp ZIP
+          này trên Google Drive.
         </p>
         <button
           type="button"
@@ -167,7 +169,7 @@ export function SettingsPanel({
           onClick={() => run("Đang tạo bản sao…", () => backup(book, set))}
         >
           <Download size={18} />
-          {busy && !busy.startsWith("Đang lưu") ? busy : "Tải bản sao (.zip)"}
+          {busy.startsWith("Đang tạo") || busy.startsWith("Đang tải") ? busy : "Tải bản sao (.zip)"}
         </button>
       </section>
       <button

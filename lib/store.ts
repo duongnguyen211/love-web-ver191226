@@ -121,3 +121,29 @@ export async function clearFiles(keys: string[]) {
     console.warn("Một số tệp cần được dọn sau.");
   }
 }
+
+// The song pointer lives separately so a change of music never rewrites memories.json.
+const playlist = "music/current.json";
+export async function readPlaylist() {
+  const stream = await loadFile(playlist);
+  if (!stream) return null;
+  const data = await new Response(stream).json();
+  return data.track ?? null;
+}
+export async function writePlaylist(track: import("./music").Track | null) {
+  const bytes = Buffer.from(JSON.stringify({ track }));
+  if (onDisk) {
+    const target = localFile(playlist);
+    await mkdir(path.dirname(target), { recursive: true });
+    const tmp = target + "." + randomUUID();
+    await writeFile(tmp, bytes);
+    await rename(tmp, target);
+  } else {
+    await put(playlist, bytes, {
+      access: "private",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: "application/json",
+    });
+  }
+}

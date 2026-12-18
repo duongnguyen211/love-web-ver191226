@@ -5,6 +5,7 @@ import Cover, { Header, tabs, type Tab } from "./Cover";
 import { emptyBook, type Book, type Entry, type Kind, type Shot } from "@/lib/story";
 import { Gallery, Letters, Timeline, Travel } from "./Pages";
 import { Compose, Details, Lightbox, SettingsPanel, DeletePanel } from "./Panels";
+import { MusicProvider } from "./Music";
 import { fetchBook } from "./storage";
 
 export type Actions = {
@@ -99,7 +100,7 @@ export default function App() {
   }
   const props = { book, actions };
   return (
-    <>
+    <MusicProvider>
       <Header tab={tab} settings={settings} />
       {failed && (
         <div className="alert" role="alert">
@@ -141,6 +142,6 @@ export default function App() {
           {toast}
         </div>
       )}
-    </>
+    </MusicProvider>
   );
 }

@@ -83,7 +83,7 @@ try {
     if (!r.ok) throw Error(r.status + " " + JSON.stringify(body));
     return body;
   }
-  for (const p of ["/api/photo", "/api/story", "/api/part"])
+  for (const p of ["/api/photo", "/api/story", "/api/part", "/api/music"])
     assert.equal(
       (await send(p, p.endsWith("part") ? Buffer.from("test") : null)).status,
       401,
@@ -99,6 +99,82 @@ try {
     entries: [],
   });
   console.log("PASS: private access and share metadata");
+  assert.ok(html.includes("cover-1908.webp"));
+  assert.deepEqual(await json("/api/music"), { track: null });
+  const uploadMusic = async (bytes, name, previous = null) => {
+    const parts = [];
+    for (let i = 0; i < bytes.length; i += 3145728)
+      parts.push((await json("/api/part", bytes.subarray(i, i + 3145728))).id);
+    return send("/api/music", {
+      action: "upload",
+      name,
+      previous,
+      parts,
+      size: bytes.length,
+    });
+  };
+  const wav = Buffer.alloc(5300044);
+  wav.write("RIFF", 0);
+  wav.writeUInt32LE(wav.length - 8, 4);
+  wav.write("WAVEfmt ", 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(2, 22);
+  wav.writeUInt32LE(44100, 24);
+  wav.writeUInt32LE(176400, 28);
+  wav.writeUInt16LE(4, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write("data", 36);
+  wav.writeUInt32LE(wav.length - 44, 40);
+  wav.writeInt16LE(100, wav.length - 2);
+  const track = (await (await uploadMusic(wav, "Bài hát.wav")).json()).track;
+  assert.equal(track.ext, "wav");
+  const audioPath = "/api/music?id=" + track.id;
+  assert.equal((await fetch(url + audioPath)).status, 401);
+  assert.deepEqual((await json("/api/music")).track, track);
+  assert.equal(
+    (await uploadMusic(Buffer.from("ID3 not a song"), "fake.mp3", track.id))
+      .status,
+    400,
+  );
+  assert.deepEqual(
+    Buffer.from(await (await send(audioPath)).arrayBuffer()),
+    wav,
+  );
+  for (const [range, expected] of [
+    ["0-1", wav.subarray(0, 2)],
+    ["-16", wav.subarray(-16)],
+    ["5300000-", wav.subarray(5300000)],
+  ]) {
+    const partial = await fetch(url + audioPath, {
+      headers: { Cookie: cookie, Range: "bytes=" + range },
+    });
+    assert.equal(partial.status, 206);
+    assert.deepEqual(Buffer.from(await partial.arrayBuffer()), expected);
+  }
+  assert.equal(
+    (
+      await fetch(url + audioPath, {
+        headers: { Cookie: cookie, Range: "bytes=7000000-" },
+      })
+    ).status,
+    416,
+  );
+  assert.equal((await uploadMusic(wav, "Stale.wav")).status, 409);
+  assert.equal((await json("/api/music")).track.id, track.id);
+  const nextTrack = (
+    await (await uploadMusic(wav, "Khúc hát.wav", track.id)).json()
+  ).track;
+  assert.equal((await send(audioPath)).status, 404);
+  await json("/api/music", { action: "reset", previous: nextTrack.id });
+  assert.equal((await json("/api/music")).track, null);
+  assert.deepEqual(await json("/api/story"), {
+    start: "2025-08-19",
+    entries: [],
+  });
+  console.log(
+    "PASS: music authentication, multipart upload, range, stale edits, replacement, reset",
+  );
   const sample = {
     action: "save",
     date: "2025-08-19",

@@ -246,7 +246,7 @@ nav a[aria-current]::after {
   color: white;
 }
 .hero {
-  background: #ffe2cc;
+  background: linear-gradient(166deg,#fcdfcf 0%,#ffebcf 40%,#ffb67f 80%);
   position: relative;
   height: clamp(476px, 37.8vw, 750px);
   overflow: hidden;
@@ -261,10 +261,12 @@ nav a[aria-current]::after {
   pointer-events: none;
 }
 .painting {
-  background: url(/sunset.webp) no-repeat 57% 55% / cover;
+  left: 32%;
+  background: url(/cover-1908.webp) no-repeat 50% 66% / cover;
+  mask-image: linear-gradient(90deg, transparent, #000 37%);
 }
 .light {
-  background: linear-gradient(90deg, #fff5de42, #ffedd882 24%, #ffe7d77a 35%, transparent 53%);
+  background: radial-gradient(ellipse 40% 93% at 19% 42%, #fff7e8bf, transparent);
 }
 .heroInner {
   height: 100%;
@@ -415,8 +417,8 @@ nav a[aria-current]::after {
   animation-delay: -1s;
 }
 .petals i:nth-child(6) {
-  left: 69%;
-  top: 28%;
+  left: 87%;
+  top: 20%;
   animation-delay: -6s;
 }
 .petals i:nth-child(7) {
@@ -1454,9 +1456,7 @@ form textarea {
   .hero {
     height: 445px;
   }
-  .painting {
-    background-position: 60%;
-  }
+
   .light {
     background: linear-gradient(90deg, #ffead780, #ffedd8a8 32%, transparent 61%);
   }
@@ -1605,9 +1605,7 @@ form textarea {
   .hero {
     height: 395px;
   }
-  .painting {
-    background-position: 58%;
-  }
+
   .light {
     background: linear-gradient(90deg, #ffebd6bb, #ffedd8c9 38%, #ffebdc3d 54%, transparent 65%);
   }
@@ -1676,15 +1674,15 @@ form textarea {
 }
 @media (max-width: 650px) {
   .hero {
-    height: clamp(540px, 105vw, 635px);
+    height: clamp(630px, 122vw, 750px);
     background: linear-gradient(175deg, #ffe6dc, #fff1d9 45%, #ffcd9e);
   }
   .painting {
-    height: 60%;
+    left: 0;
+    height: 66%;
     top: auto;
-    background-position: 82% 70%;
-    background-size: cover;
-    mask-image: linear-gradient(transparent, #000 29%);
+    background-position: 55% 70%;
+    mask-image: linear-gradient(transparent, #000 28%);
   }
   .light {
     background:
@@ -1737,6 +1735,9 @@ form textarea {
   .petals i:nth-child(3) {
     left: 91%;
     top: 12%;
+  }
+  .petals i:nth-child(5) {
+    left: 91%;
   }
   .petals i:nth-child(6) {
     left: 84%;
@@ -2008,7 +2009,7 @@ form textarea {
   }
 }
 body:has(.welcome){padding:0}
-.welcome{min-height:100svh;display:grid;align-items:center;background:linear-gradient(90deg,#ffede6b8 5%,#ffe8cc73 35%,transparent 55%),url(/sunset.webp) 60% center/cover no-repeat #ffe8d6;padding:4vw 0}
+.welcome{min-height:100svh;display:grid;align-items:center;background:#ffe8d6;padding:4vw 0}
 .invitation{margin-left:clamp(3rem,12vw,18rem);width:min(410px,43%);text-align:center;background:#fffcf5f2;border:1px solid #fff;border-radius:25px;padding:44px 33px;box-shadow:0 17px 64px #703e3924;backdrop-filter:blur(11px)}
 .invitation h1{font:700 clamp(2.6rem,4.2vw,3.6rem)/1.23 var(--script);color:var(--wine);letter-spacing:-.045em}
 .invitation>p{font:500 1rem/1.6 var(--serif);margin:6px 0 27px;color:#69494a}
@@ -2022,6 +2023,80 @@ body:has(.welcome){padding:0}
 .passLine button{width:34px;min-height:42px;flex-shrink:0}
 .lockAgain{display:flex;align-items:center;gap:8px;color:var(--wine);margin-top:22px;font-weight:700}
 @media(max-width:760px){
-.welcome{background:linear-gradient(180deg,#fff0e4 35%,#ffe7d300 60%),url(/sunset.webp) 79% 100%/auto 63% no-repeat #fff0e4;justify-items:center;align-items:start;padding:7svh 16px 41svh}
+.welcome {
+    position: relative;
+    isolation: isolate;
+    background: #fff0e4;
+    justify-items: center;
+    align-items: start;
+    padding: max(22px,4svh) 16px max(400px,54svh,72vw);
+  }
+  .welcome::before {
+    content:"";
+    position:absolute;
+    inset:auto 0 0;
+    height: max(485px,65svh,85vw);
+    z-index:-1;
+    background: linear-gradient(#fff0e4, transparent 31%),url(/cover-1908.webp) 56% 76%/cover no-repeat;
+  }
 .invitation{margin:0;width:min(400px,100%);padding:28px 22px}
 }
+
+@media (min-width: 761px) {
+  .welcome {
+    background: linear-gradient(150deg,#fae0d7,#ffdfbc 54%,#e59662);
+    position: relative;
+    isolation: isolate;
+  }
+  .welcome::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 22%;
+    z-index: -1;
+    background: url(/cover-1908.webp) 60% 73%/cover no-repeat;
+    mask-image: linear-gradient(90deg, transparent,#000 32%);
+  }
+}
+@media (min-width: 651px) and (max-width: 900px) {
+  .painting { left: 35%; background-position: 55% 75%; }
+  .invitation { margin-left: 4vw; width: 40%; padding: 30px 20px; }
+}
+@media (min-width: 1950px) {
+  .painting { left: max(32%, calc(51% - 370px)); background-size: auto 208%; background-position: left 66%; mask-image: linear-gradient(90deg, transparent, #000 400px, #000 1080px, transparent 1330px); }
+  .welcome::before { background-size: auto max(165%, 70vw); }
+}
+@media (max-width: 460px) {
+  .painting { background-size: auto 122%; background-position: 58% 68%; }
+}
+.sound .songTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-top: 12px;
+  color: var(--wine);
+  font-weight: 700;
+}
+.songTitle span { min-width: 0; overflow-wrap: anywhere; }
+.songTitle svg { flex: none; color: var(--blush); }
+.songTitle button { margin-left: auto; padding: 6px; }
+.songActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 15px;
+}
+.songActions .picker { min-height: 46px; }
+.songActions .textButton { font-size: .92rem; }
+.sound fieldset:disabled .picker { opacity: .55; cursor: wait; }
+.sample {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 15px;
+  background: #fff3ee;
+}
+.sample .songTitle { margin-top: 0; }
+.sample audio { display: block; width: 100%; margin: 10px 0; height: 46px; }
+.sample .primary { margin-top: 10px; width: 100%; }
+.sample .formActions { margin-top: 10px; }
+.sample .formActions .primary { width: auto; margin-top: 0; }
